@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.aihealthcoach.chat.mapper.ChatMapper">
+    <resultMap id="chatMessage" type="com.aihealthcoach.chat.entity.ChatMessage">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="role" property="role"/>
+        <result column="content" property="content"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <sql id="messageColumn">
+        id, user_id, role, content, created_at
+    </sql>
+
+    <select id="findMessagesByUserId" parameterType="Long" resultMap="chatMessage">
+        SELECT
+            id, user_id, role, content, created_at
+        FROM chat_messages
+        WHERE user_id=#{userId}
+    </select>
+
+    <select id="findRecentMessages" resultMap="chatMessage">
+        SELECT id, user_id, role, content, created_at
+        FROM chat_messages
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findMessagesByCreatedAtBetween" resultMap="chatMessage">
+        SELECT id, user_id, role, content, created_at
+        FROM chat_messages
+        WHERE user_id = #{userId}
+          AND created_at &gt;= #{from}
+          AND created_at &lt; #{to}
+        ORDER BY created_at ASC, id ASC
+    </select>
+
+    <select id="insertMessage"
+        parameterType="com.aihealthcoach.chat.entity.ChatMessage"
+        resultMap="chatMessage">
+        INSERT INTO chat_messages (user_id, role, content, created_at)
+        VALUES (#{userId}, #{role}, #{content}, NOW())
+        RETURNING id, user_id, role, content, created_at
+    </select>
+</mapper>
